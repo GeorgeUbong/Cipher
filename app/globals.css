@@ -20,7 +20,22 @@
 }
 
 body {
-  background: var(--background);
+  background: var(--background); 
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Cipher tile animations */
+@keyframes tile-shake {
+  25% { transform: translateX(-5px); }
+  75% { transform: translateX(5px); }
+}
+@keyframes tile-flash {
+  50% { background-color: #7c3aed; color: #fff; }
+}
+.tile-shake { animation: tile-shake 0.35s; }
+.tile-flash { animation: tile-flash 0.5s 3; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tile-shake, .tile-flash { animation: none; }
 }

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cipher</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap">
+<style>
+:root{--bg:#f5f1ff;--surface:#fff;--ink:#241a4a;--muted:#6f679a;--line:#ddd5f7;--accent:#6a4df5;
+--t0:#ffe1ee;--t1:#def0ff;--t2:#ebe2ff;--t3:#ffe7d6;
+--ok:#5fe3b9;--okink:#0c3b2e;--gold:#ffc83d;--goldink:#3b2a00;--bad:#ff5d73;--badink:#fff;--heart:#ff4f81;--grey:#c9c6d4;
+color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16112e;--surface:#241b48;--ink:#f3eeff;--muted:#a79fd6;--line:#3a2f6e;--accent:#9d88ff;
+--t0:#4a2a47;--t1:#223b5e;--t2:#3a2f6e;--t3:#53352f;--ok:#2fd6a5;--okink:#04271d;--bad:#ff6b82;--grey:#4a4566;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16112e;--surface:#241b48;--ink:#f3eeff;--muted:#a79fd6;--line:#3a2f6e;--accent:#9d88ff;
+--t0:#4a2a47;--t1:#223b5e;--t2:#3a2f6e;--t3:#53352f;--ok:#2fd6a5;--okink:#04271d;--bad:#ff6b82;--grey:#4a4566;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Fredoka",system-ui,sans-serif;min-height:100vh}
+main{max-width:520px;margin:0 auto;padding:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.brand{font-size:26px;font-weight:700;color:var(--accent);letter-spacing:.5px}
+.stats{display:flex;gap:14px;color:var(--muted);font-size:15px}
+.stats b{color:var(--ink);font-size:17px}
+.hearts{display:flex;justify-content:center;gap:4px;margin:2px 0 6px;font-size:22px;line-height:1}
+.hearts span{color:var(--heart);transition:color .3s,transform .3s}
+.hearts span.lost{color:var(--grey);transform:scale(.85)}
+.intro{background:var(--surface);border-radius:20px;padding:24px;text-align:center;margin-top:20px}
+.intro h1{margin:0 0 8px;font-size:34px;color:var(--accent)}
+.intro p{color:var(--muted);margin:0 0 10px;line-height:1.5}
+button{font-family:inherit;cursor:pointer}
+.big{padding:14px 32px;border:0;border-radius:14px;background:var(--accent);color:var(--surface);font-size:18px;font-weight:700}
+.target{text-align:center}
+.target small{color:var(--muted);font-size:15px}
+.num{font-size:84px;font-weight:700;line-height:1;color:var(--accent)}
+#found{color:var(--muted);font-size:16px;margin-top:2px}
+.bar{height:12px;background:var(--line);border-radius:8px;overflow:hidden;margin:10px 0 4px}
+#fill{height:100%;width:100%;background:var(--ok);transition:background .3s}
+.clock{text-align:right;color:var(--muted);font-size:14px;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.tile{aspect-ratio:1.15;border:2px solid transparent;border-radius:14px;color:var(--ink);font:700 clamp(15px,4.6vw,22px) "Fredoka",system-ui,sans-serif;padding:2px;transition:transform .1s}
+.tile:hover{transform:translateY(-2px)}
+.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.c0{background:var(--t0)}.c1{background:var(--t1)}.c2{background:var(--t2)}.c3{background:var(--t3)}
+.tile.found{background:var(--ok);color:var(--okink);cursor:default;transform:none}
+.tile.gold{background:var(--gold);color:var(--goldink);cursor:default}
+.tile.wrong{background:var(--bad);color:var(--badink);animation:shake .35s}
+.tile.flash{animation:flash .5s 3;border-color:var(--accent)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes flash{50%{background:var(--accent);color:var(--surface)}}
+.msg{min-height:26px;text-align:center;margin:12px 0 6px;font-weight:500}
+.row{display:flex;gap:10px;justify-content:center}
+.row button{padding:12px 20px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:500}
+.row button:disabled{opacity:.4;cursor:default}
+.row button.go{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:700}
+.row button:focus-visible{outline:3px solid var(--accent)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="brand">Cipher</div>
+    <div class="stats"><span>Level <b id="lvl">1</b></span><span>Score <b id="score">0</b></span></div>
+  </header>
+  <div class="hearts" id="hearts" role="img" aria-label="Hearts"></div>
+  <section class="intro" id="intro">
+    <h1>Cipher</h1>
+    <p>Every board hides exactly 5 tiles that equal the target. Tap them all before the clock runs out.</p>
+    <p>A wrong tap costs a heart. Clear levels 5, 10 and 15 to win one back.</p>
+    <button class="big" id="play">Play</button>
+  </section>
+  <section id="game" hidden>
+    <div class="target"><small>Find the 5 tiles that equal</small><div class="num" id="target">0</div><div id="found">0 / 5 found</div></div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="clock" id="clock"></div>
+    <div class="grid" id="grid"></div>
+    <div class="msg" id="msg"></div>
+    <div class="row"><button id="hint">Hint</button><button class="go" id="action" hidden></button></div>
+  </section>
+</main>
+<script>
+(function(){
+/* ============ CONFIG: edit these to tune the game ============ */
+var CFG={maxLevel:20,startHearts:10,heartBonusEvery:5,hintsPerLevel:2,hintPenalty:5,
+  mercyAfterFails:2,mercyBonus:0.15,tiles:20,combos:5,minTime:45,nearMissFromLevel:6};
+/* Each band: levels from..to, allowed operations, target range, start time (s) and change per level */
+var BANDS=[
+  {from:1, to:5,  ops:['+','−'],         target:[10,50],  time:90,step:-2},
+  {from:6, to:10, ops:['+','−','×'],     target:[20,100], time:80,step:-1},
+  {from:11,to:20, ops:['+','−','×','÷'], target:[50,300], time:70,step:-1}
+];
+/* How a tile is built for a given value v. Return {a,b} or null. Add or change operations here. */
+var BUILD={
+  '+':function(v){if(v<2)return null;var a=rnd(1,v-1);return{a:a,b:v-a}},
+  '−':function(v){var b=rnd(1,Math.max(3,Math.round(v*0.8)));return{a:v+b,b:b}},
+  '×':function(v){var d=divisors(v).filter(function(x){return x>1&&x<v});if(!d.length)return null;var a=pick(d);return{a:a,b:v/a}},
+  '÷':function(v){var k=rnd(2,Math.max(2,Math.min(9,Math.floor(999/v))));return{a:v*k,b:k}}
+};
+var CALC={'+':function(a,b){return a+b},'−':function(a,b){return a-b},'×':function(a,b){return a*b},'÷':function(a,b){return a/b}};
+/* =============================================================== */
+var $=function(i){return document.getElementById(i)};
+function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+function pick(a){return a[rnd(0,a.length-1)]}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=rnd(0,i),t=a[i];a[i]=a[j];a[j]=t}return a}
+function divisors(n){var d=[];for(var i=1;i<=n;i++)if(n%i===0)d.push(i);return d}
+function isPrime(n){if(n<2)return false;for(var i=2;i*i<=n;i++)if(n%i===0)return false;return true}
+function band(l){for(var i=0;i<BANDS.length;i++)if(l>=BANDS[i].from&&l<=BANDS[i].to)return BANDS[i];return BANDS[BANDS.length-1]}
+function timeFor(l){var b=band(l);return Math.max(CFG.minTime,b.time+b.step*(l-b.from))}
+
+/* ---- level generator ---- */
+function makeTile(op,v){
+  var p=BUILD[op](v);if(!p)return null;
+  var val=CALC[op](p.a,p.b);if(val!==v||!(p.a>0&&p.b>0))return null;
+  var key=(op==='+'||op==='×')?op+Math.min(p.a,p.b)+'|'+Math.max(p.a,p.b):op+p.a+'|'+p.b;
+  return{a:p.a,b:p.b,op:op,v:val,key:key,text:p.a+' '+op+' '+p.b};
+}
+function pickTarget(l){
+  var b=band(l),needsMul=b.ops.indexOf('×')>-1,t,n=0;
+  do{t=rnd(b.target[0],b.target[1]);n++}while(needsMul&&isPrime(t)&&n<500); /* primes have no x tiles, so skip them */
+  return t;
+}
+function buildBoard(l,target){
+  var b=band(l);
+  for(var attempt=0;attempt<30;attempt++){
+    var keys={},tiles=[],ops=b.ops,tries=0;
+    while(tiles.length<CFG.combos&&tries<400){
+      tries++;if(tries>300)ops=['+','−'];
+      var t=makeTile(pick(ops),target);
+      if(t&&!keys[t.key]){keys[t.key]=1;tiles.push(t)}
+    }
+    tries=0;
+    var spread=Math.max(6,Math.round(target*0.5)),decoys=0,want=CFG.tiles-CFG.combos;
+    while(decoys<want&&tries<1500){
+      tries++;
+      var near=l>=CFG.nearMissFromLevel&&decoys<Math.floor(want/2);
+      var v=near?target+pick([-2,-1,1,2]):rnd(Math.max(2,target-spread),target+spread);
+      if(v===target||v<2)continue;
+      var d=makeTile(pick(b.ops),v);
+      if(d&&!keys[d.key]){keys[d.key]=1;tiles.push(d);decoys++}
+    }
+    var hits=tiles.filter(function(x){return CALC[x.op](x.a,x.b)===target}).length;
+    if(tiles.length===CFG.tiles&&hits===CFG.combos){
+      shuffle(tiles).forEach(function(x,i){x.id=i;x.hue=i%4});
+      return tiles;
+    }
+  }
+  return null;
+}
+
+/* ---- game state ---- */
+var S,L,timer,wrongId=-1,hintId=-1;
+function newGame(){S={level:1,hearts:CFG.startHearts,score:0,streak:0,fails:0};startLevel(false)}
+function startLevel(retry){
+  var target=retry?L.target:pickTarget(S.level),tiles=buildBoard(S.level,target);
+  var base=timeFor(S.level)*(S.fails>=CFG.mercyAfterFails?1+CFG.mercyBonus:1);
+  L={target:target,tiles:tiles,found:{},left:base,total:base,hints:CFG.hintsPerLevel,phase:'play'};
+  wrongId=-1;hintId=-1;
+  msg(retry&&S.fails>=CFG.mercyAfterFails?'Bonus time added. You’ve got this.':'');
+  $('intro').hidden=true;$('game').hidden=false;
+  clearInterval(timer);timer=setInterval(tick,100);render();
+}
+function isCombo(t){return CALC[t.op](t.a,t.b)===L.target}
+function foundCount(){return Object.keys(L.found).length}
+function msg(t){$('msg').textContent=t}
+function tick(){
+  if(L.phase!=='play')return;
+  L.left-=0.1;
+  if(L.left<=0){L.left=0;fail('timeout')}
+  paintClock();
+}
+function paintClock(){
+  var f=$('fill'),r=L.left/L.total;
+  f.style.width=(r*100)+'%';f.style.background=r<0.2?'var(--bad)':r<0.45?'var(--gold)':'var(--ok)';
+  $('clock').textContent=Math.ceil(L.left)+'s left';
+}
+function tap(id){
+  if(L.phase!=='play'||L.found[id])return;
+  var t=L.tiles[id];
+  if(isCombo(t)){
+    L.found[id]=1;S.streak++;S.score+=10+S.streak*2;
+    msg(S.streak>2?'Streak x'+S.streak:'Nice.');
+    if(foundCount()===CFG.combos)pass();
+  }else{
+    S.hearts--;S.streak=0;wrongId=id;msg('Not '+L.target+'. −1 heart.');
+    setTimeout(function(){if(wrongId===id){wrongId=-1;render()}},400);
+    if(S.hearts<=0)fail('hearts');
+  }
+  render();
+}
+function pass(){
+  L.phase='pass';clearInterval(timer);S.fails=0;S.score+=Math.round(L.left);
+  var lvl=S.level,bonus=lvl%CFG.heartBonusEvery===0&&lvl<CFG.maxLevel&&S.hearts<CFG.startHearts;
+  if(bonus)S.hearts++;
+  if(lvl>=CFG.maxLevel){msg('You cracked all '+CFG.maxLevel+' levels! Final score '+S.score+'.');showAction('Play again',function(){newGame()})}
+  else{msg('Level '+lvl+' cleared!'+(bonus?' +1 heart.':''));showAction('Next level',function(){S.level++;startLevel(false)})}
+}
+function fail(why){
+  L.phase='fail';clearInterval(timer);
+  if(why==='hearts'){msg('Out of hearts. You reached level '+S.level+' with '+S.score+' points.');showAction('Play again',function(){newGame()})}
+  else{S.fails++;S.streak=0;msg('Time’s up. Gold tiles are the ones you missed.');showAction('Retry level',function(){startLevel(true)})}
+}
+function showAction(label,fn){var a=$('action');a.textContent=label;a.hidden=false;a.onclick=function(){a.hidden=true;fn()}}
+function hint(){
+  if(L.phase!=='play'||L.hints<1)return;
+  var left=L.tiles.filter(function(t){return isCombo(t)&&!L.found[t.id]});
+  if(!left.length)return;
+  hintId=pick(left).id;L.hints--;S.score=Math.max(0,S.score-CFG.hintPenalty);
+  msg('Hint: watch the flashing tile. −'+CFG.hintPenalty+' points.');
+  var h=hintId;setTimeout(function(){if(hintId===h){hintId=-1;render()}},1700);
+  render();
+}
+
+/* ---- render ---- */
+function render(){
+  $('lvl').textContent=S.level;$('score').textContent=S.score;paintHearts();
+  $('target').textContent=L.target;$('found').textContent=foundCount()+' / '+CFG.combos+' found';
+  var g=$('grid');g.innerHTML='';
+  L.tiles.forEach(function(t){
+    var b=document.createElement('button'),cls='tile c'+t.hue;
+    if(L.found[t.id])cls+=' found';
+    else if(L.phase!=='play'&&isCombo(t)&&L.phase==='fail')cls+=' gold';
+    if(wrongId===t.id)cls+=' wrong';
+    if(hintId===t.id)cls+=' flash';
+    b.className=cls;b.textContent=t.text;b.setAttribute('aria-label',t.text);
+    b.onclick=function(){tap(t.id)};g.appendChild(b);
+  });
+  var h=$('hint');h.textContent='Hint ('+L.hints+')';h.disabled=L.phase!=='play'||L.hints<1;
+  paintClock();
+}
+function paintHearts(){
+  var h=$('hearts'),n=Math.max(0,Math.min(S.hearts,CFG.startHearts));
+  h.innerHTML='';
+  for(var i=0;i<CFG.startHearts;i++){var s=document.createElement('span');s.textContent='♥';if(i>=n)s.className='lost';h.appendChild(s)}
+  h.setAttribute('aria-label',n+' hearts left');
+}
+$('play').onclick=newGame;
+$('hint').onclick=hint;
+})();
+</script>
+</body>
+</html>
