@@ -3,11 +3,53 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --cipher-bg: #17102e;
+  --cipher-wash: rgb(23 16 46 / 35%);
+  --cipher-accent: #f9d96c;
+  --cipher-primary: #7c4dd6;
+  --cipher-primary-edge: #3a1f7a;
+  --cipher-primary-hover: #8b5ce4;
+  --cipher-title-shadow: 4px 4px 0 #39234d;
+  --cipher-ink: #241a4a;
+  --cipher-panel: #622db2;
+  --cipher-tray: rgb(20 10 50 / 35%);
+  --cipher-track: #c9b6e6;
+  --cipher-card-black: #0b0b0b;
+  --cipher-card-blue: #5b8dd6;
+  --cipher-card-purple: #8b5bd6;
+  --cipher-card-green: #248b56;
+  --cipher-card-found: #34d399;
+  --cipher-card-missed: #fbbf24;
+  --cipher-card-wrong: #f43f5e;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-cipher-bg: var(--cipher-bg);
+  --color-cipher-wash: var(--cipher-wash);
+  --color-cipher-accent: var(--cipher-accent);
+  --color-cipher-primary: var(--cipher-primary);
+  --color-cipher-primary-edge: var(--cipher-primary-edge);
+  --color-cipher-primary-hover: var(--cipher-primary-hover);
+  --color-cipher-panel: var(--cipher-panel);
+  --color-cipher-tray: var(--cipher-tray);
+  --color-cipher-track: var(--cipher-track);
+  --color-cipher-card-black: var(--cipher-card-black);
+  --color-cipher-card-blue: var(--cipher-card-blue);
+  --color-cipher-card-purple: var(--cipher-card-purple);
+  --color-cipher-card-green: var(--cipher-card-green);
+  --color-cipher-card-found: var(--cipher-card-found);
+  --color-cipher-card-missed: var(--cipher-card-missed);
+  --color-cipher-card-wrong: var(--cipher-card-wrong);
+  --color-tile-pink: #fce7f3;
+  --color-tile-pink-dark: #4a2a47;
+  --color-tile-sky: #e0f2fe;
+  --color-tile-sky-dark: #223b5e;
+  --color-tile-violet: #ede9fe;
+  --color-tile-violet-dark: #3a2f6e;
+  --color-tile-orange: #ffedd5;
+  --color-tile-orange-dark: #53352f;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }

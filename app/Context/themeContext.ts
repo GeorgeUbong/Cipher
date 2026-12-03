@@ -1,8 +1,8 @@
 // Tile colours (light / dark). Change these to restyle the board.
 
-const HUES = [
-  "bg-pink-100 dark:bg-[#4a2a47]",
-  "bg-sky-100 dark:bg-[#223b5e]",
-  "bg-violet-100 dark:bg-[#3a2f6e]",
-  "bg-orange-100 dark:bg-[#53352f]",
+export const HUES = [
+  "bg-tile-pink dark:bg-tile-pink-dark",
+  "bg-tile-sky dark:bg-tile-sky-dark",
+  "bg-tile-violet dark:bg-tile-violet-dark",
+  "bg-tile-orange dark:bg-tile-orange-dark",
 ];
